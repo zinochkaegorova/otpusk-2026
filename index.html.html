@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>График отпусков 2026 (Отдел)</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width:1200px;}
+    .vacation { background: #a2d5f2; }
+    .holiday  { background: #B9FBC0 !important;}
+    .weekend  { background: #e6fae2 !important;}
+    table { border-collapse: collapse; margin-bottom: 20px; font-size: 11px;}
+    th, td { border: 1px solid #ccc; padding: 3px 5px; text-align: center; }
+    select, input[type="text"], input[type="date"] { margin:0 12px 5px 0; }
+    label { display: inline-block; margin-top: 5px;}
+    #staffSelect { width: 350px;}
+    .err { color:red;}
+    .info { background:#f5f5f5; border-left: 3px solid #4682b4; padding: 12px; margin-bottom:18px;}
+    .counter { font-size:14px; background:#e8f3ff; border:1px dashed #578cc3; padding:7px 15px; margin-top:8px;}
+    .calendar-img-box { margin:28px 0 18px 0; max-width:550px;}
+    .calendar-img-box img { 
+      max-width:100%; 
+      border:1px solid #ccc; 
+      box-shadow: 0 2px 10px #ccc;
+      border-radius: 6px;
+      display:block;
+    }
+    .edit-btn {
+      margin-top: 17px;
+      padding: 7px 22px;
+      font-size: 15px;
+      color: #fff; background: #4682b4;
+      border: none; border-radius: 5px;
+      cursor:pointer;
+      transition: background 0.2s;
+    }
+    .edit-btn:hover { background:#325879;}
+    @media (max-width:900px) {
+      .calendar-img-box {max-width:99vw;}
+    }
+    .holiday_legend { display:inline-block; width:17px; height:14px; vertical-align:middle; background:#B9FBC0; border:1px solid #999; margin-right:6px;}
+    .weekend_legend { display:inline-block; width:17px; height:14px; vertical-align:middle; background:#e6fae2; border:1px solid #a0cca7; margin-right:6px;}
+    .summary-period { font-size:12px; color:#333;}
+    .summary-period .period-label { color:#888;}
+    .summary-period .period-dates { color:#184ed0;}
+    .summary-period .period-days { color:#226b04; font-weight:bold;}
+  </style>
+</head>
+<body>
+  <h2>График отпусков отдела на 2026 год</h2>
+  <div class="info">
+    <b>Условия:</b> Каждый сотрудник обязательно распределяет <b>28 календарных дней</b> отпуска на 2026 год.<br>
+    <ul>
+      <li>Делить отпуск можно не больше <b>чем на 3 части</b> (периода).</li>
+      <li><b>Хотя бы один</b> из выбранных отпусков должен быть непрерывным <b>не менее 14 дней</b>.</li>
+      <li>В выбранных периодах <b>праздничные дни</b> (зелёным) не засчитываются в количество отпускных дней — их следует исключать для распределения.</li>
+      <li>Синим цветом отмечаются ваши отпуска.
+        <br><span class="holiday_legend"></span> зелёным — праздничный день,
+        <span class="weekend_legend"></span> очень светло-зелёным — обычный выходной (суббота/воскресенье, а также переносы).
+      </li>
+    </ul>
+  </div>
+
+  <!-- Производственный календарь 2026 -->
+  <div class="calendar-img-box">
+    <div style="font-size:15px;font-weight:bold; color:#446;margin-bottom:3px;">Производственный календарь РФ – 2026</div>
+    <img src="https://e.profkiosk.ru/service_tbn2/4eprlf.png" alt="Производственный календарь России на 2026 год">
+    <div style="font-size:12px; color:#666; margin-top:5px;">
+      Источник: <a href="https://profkiosk.ru/info/production-calendar/" target="_blank" rel="noopener">profkiosk.ru</a>
+    </div>
+  </div>
+
+  <form id="vacationForm">
+    <label>Сотрудник:
+      <select id="staffSelect" required>
+        <option value="">— выберите —</option>
+        <option>Алексеева Алёна Алексеевна</option>
+        <option>Балагуров Владислав Михайлович</option>
+        <option>Батаруев Никита Алексеевич</option>
+        <option>Бойцев Егор Александрович</option>
+        <option>Горбачевский Владимир Владимирович</option>
+        <option>Егорова Зинаида Александровна</option>
+        <option>Ермилов Андрей Геннадьевич</option>
+        <option>Запевалов Александр Владимирович</option>
+        <option>Матвеев Константин Юрьевич</option>
+        <option>Николаева Анна Сергеевна</option>
+        <option>Черединов Дмитрий Владимирович</option>
+      </select>
+    </label><br>
+    <label>Период 1: <input type="date" id="start1" required> – <input type="date" id="end1" required>
+      <span id="period1days" style="margin-left:10px;color:#4682b4"></span>
+    </label><br>
+    <label>Период 2: <input type="date" id="start2"> – <input type="date" id="end2">
+      <span id="period2days" style="margin-left:10px;color:#4682b4"></span>
+    </label><br>
+    <label>Период 3: <input type="date" id="start3"> – <input type="date" id="end3">
+      <span id="period3days" style="margin-left:10px;color:#4682b4"></span>
+    </label><br>
+    <div class="counter" id="daysCounter">
+      Всего засчитывается: <b>0</b> / 28. Осталось распределить: <b>28</b>
+    </div>
+    <button type="submit">Сохранить</button>
+  </form>
+  <div id="result" style="margin-bottom:22px;"></div>
+
+  <button class="edit-btn" id="editBtn" style="display:none;">Изменить данные</button>
+  
+  <h3 style="margin-top:30px;">График отпусков (с учётом праздничных и выходных дней)</h3>
+  <div id="calendar"></div>
+  
+  <h3 style="margin-top:30px;">Сводная таблица отпусков</h3>
+  <div id="summary"></div>
+
+<script>
+  // Праздничные дни
+  const holidays = [
+    '2026-01-01','2026-01-02','2026-01-03','2026-01-04','2026-01-05','2026-01-06','2026-01-07',
+    '2026-02-23','2026-03-08','2026-05-01','2026-05-09','2026-06-12','2026-11-04'
+  ];
+  // Переносы, дополнительные выходные (не суббота/воскресенье)
+  const specialWeekends = [
+    '2026-01-08','2026-01-09','2026-03-09','2026-05-04','2026-05-11','2026-06-15','2026-11-06'
+  ];
+  const staffList = [
+    'Алексеева Алёна Алексеевна',
+    'Балагуров Владислав Михайлович',
+    'Батаруев Никита Алексеевич',
+    'Бойцев Егор Александрович',
+    'Горбачевский Владимир Владимирович',
+    'Егорова Зинаида Александровна',
+    'Ермилов Андрей Геннадьевич',
+    'Запевалов Александр Владимирович',
+    'Матвеев Константин Юрьевич',
+    'Николаева Анна Сергеевна',
+    'Черединов Дмитрий Владимирович'
+  ];
+  function loadData() {
+    let data = localStorage.getItem('vacations2026');
+    return data ? JSON.parse(data) : {};
+  }
+  function saveData(vacs) {
+    localStorage.setItem('vacations2026', JSON.stringify(vacs));
+  }
+  function daysBetween(d1, d2) {
+    if(!d1 || !d2) return 0;
+    return (new Date(d2) - new Date(d1)) / (1000*60*60*24) + 1;
+  }
+  function holidaysInPeriod(start, end) {
+    if(!start || !end) return 0;
+    let s = new Date(start), e = new Date(end), n = 0;
+    for(let dt = new Date(s); dt<=e; dt.setDate(dt.getDate()+1)){
+      let dstr = dt.toISOString().slice(0,10);
+      if(holidays.indexOf(dstr)!==-1) n++;
+    }
+    return n;
+  }
+  function isInRange(date, start, end) {
+    return date >= start && date <= end;
+  }
+  function getMonthNameRus(month) {
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    return months[month-1];
+  }
+  // Новая функция: всегда правильная дата вида "03 января 2026"
+  function formatDateRus(dateStr) {
+    if(!dateStr || dateStr.length!==10) return '';
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    let parts = dateStr.split('-');
+    if(parts.length!==3) return dateStr;
+    let year = parts[0], month = parseInt(parts[1],10), day = parseInt(parts[2],10);
+    if(isNaN(month) || isNaN(day)) return dateStr;
+    return `{day} ${months[month-1]} ${year}`;
+  }
+  function updateDaysCounter() {
+    let sum = 0;
+    for(let i=1;i<=3;i++){
+      let st = document.getElementById('start'+i).value;
+      let en = document.getElementById('end'+i).value;
+      let out = document.getElementById('period'+i+'days');
+      if(st && en) {
+        let d = daysBetween(st,en);
+        let h = holidaysInPeriod(st,en);
+        let real = d-h;
+        out.innerHTML = d>0 ? `${d} <span style="color:green;">дней</span> &nbsp;<span style="color:#28a428">из них праздничных: ${h}</span>, <b>засчитывается: ${real}</b>` : '';
+        sum += real>0?real:0;
+      } else {
+        out.innerHTML = '';
+      }
+    }
+    document.getElementById('daysCounter').innerHTML =
+      `Всего засчитывается: <b>${sum}</b> / 28. Осталось распределить: <b>${28-Math.max(sum,0)}</b>`;
+  }
+  for(let i=1;i<=3;i++){
+    document.getElementById('start'+i).addEventListener('change', updateDaysCounter);
+    document.getElementById('end'+i).addEventListener('change', updateDaysCounter);
+  }
+  function afterSave(selectedName) {
+    document.getElementById('vacationForm').style.display = 'none';
+    document.getElementById('editBtn').style.display = '';
+    if(selectedName) localStorage.setItem('vac2026_user', selectedName);
+  }
+  document.getElementById('editBtn').onclick = function(){
+    let staffSelect = document.getElementById('staffSelect');
+    let lastUser = localStorage.getItem('vac2026_user');
+    if(lastUser) staffSelect.value = lastUser;
+    let vacs = loadData();
+    if(lastUser && vacs[lastUser]){
+      let prds = vacs[lastUser];
+      for(let i=1;i<=3;i++){
+        document.getElementById('start'+i).value = prds[i-1] ? prds[i-1].start : '';
+        document.getElementById('end'+i).value = prds[i-1] ? prds[i-1].end : '';
+      }
+    } else {
+      for(let i=1;i<=3;i++){
+        document.getElementById('start'+i).value = '';
+        document.getElementById('end'+i).value = '';
+      }
+    }
+    updateDaysCounter();
+    document.getElementById('vacationForm').style.display = '';
+    this.style.display = 'none';
+    document.getElementById('result').innerHTML = '';
+  };
+  document.getElementById('staffSelect').addEventListener('change', function() {
+    let name = this.value;
+    let vacs = loadData();
+    if(name && vacs[name]) {
+      let prds = vacs[name];
+      for(let i=1;i<=3;i++){
+        document.getElementById('start'+i).value = prds[i-1] ? prds[i-1].start : '';
+        document.getElementById('end'+i).value = prds[i-1] ? prds[i-1].end : '';
+      }
+    } else {
+      for(let i=1;i<=3;i++){
+        document.getElementById('start'+i).value = '';
+        document.getElementById('end'+i).value = '';
+      }
+    }
+    updateDaysCounter();
+  });
+  document.getElementById('vacationForm').onsubmit = function(e) {
+    e.preventDefault();
+    let name = document.getElementById('staffSelect').value;
+    let prds = [];
+    for(let i=1;i<=3;i++){
+      let st = document.getElementById('start'+i).value;
+      let en = document.getElementById('end'+i).value;
+      if(st && en) prds.push({start: st, end: en});
+    }
+    let days = prds.map(r=>daysBetween(r.start,r.end));
+    let holidaysCount = prds.map(r=>holidaysInPeriod(r.start,r.end));
+    let realDays = days.map((x,i)=>x-holidaysCount[i]);
+    let total = realDays.reduce((a,b)=>a+b,0);
+    let has14 = realDays.some(d=>d>=14);
+    let msg = '';
+    if(!name) msg+='Выберите сотрудника.<br>';
+    if(prds.length==0) msg+='Укажите хотя бы один период.<br>';
+    if(prds.length>3) msg+='Должно быть не больше 3-х периодов.<br>';
+    if(total!=28) msg+='Суммарно должно быть ровно 28 дней (без учета праздничных).<br>';
+    if(!has14) msg+='Один из периодов должен длиться не менее 14 дней (без учета праздников).<br>';
+    if(days.some(d=>d<=0)) msg+='Конец периода должен быть не раньше его начала.<br>';
+    if(msg){
+      document.getElementById('result').innerHTML = '<span class="err">'+msg+'</span>'; 
+      return;
+    }
+    let vacs = loadData();
+    vacs[name] = prds;
+    saveData(vacs);
+    document.getElementById('result').innerHTML = '<b>Сохранено!</b>';
+    visualize();
+    afterSave(name);
+  }
+  function visualize(){
+    let vacs = loadData();
+    let dates = {};
+    staffList.forEach(staff=>{
+      if(vacs[staff]){
+        vacs[staff].forEach(r=>{
+          let start = new Date(r.start), end = new Date(r.end);
+          for(let dt = new Date(start); dt<=end; dt.setDate(dt.getDate()+1)){
+            let dstr = dt.toISOString().slice(0,10);
+            if(!dates[dstr]) dates[dstr]=[];
+            dates[dstr].push(staff);
+          }
+        })
+      }
+    });
+    let html = '<div style="overflow-x:auto"><table><tr><th>ФИО</th>';
+    for(let m=0;m<12;m++) for(let d=1;d<=31;d++) html+='<th>'+d+'-'+(m+1)+'</th>';
+    html+='</tr>';
+    staffList.forEach(staff=>{
+      html+='<tr><td>'+staff+'</td>';
+      for(let m=0;m<12;m++){
+        let daysInMonth = new Date(2026,m+1,0).getDate();
+        for(let d=1;d<=31;d++){
+          let dateStr = `2026-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          let cellClass = '';
+          // Праздничный
+          if(holidays.indexOf(dateStr)!==-1) cellClass = 'holiday';
+          // Дополнительные перенесённые выходные
+          else if(specialWeekends.indexOf(dateStr)!==-1) cellClass = 'weekend';
+          // Обычные выходные (сб/вс)
+          else if(d<=daysInMonth){
+            let dateObj = new Date(dateStr);
+            let dow = dateObj.getDay(); // 0 = вс, 6 = сб
+            if(dow===0 || dow===6) cellClass = 'weekend';
+            if(vacs[staff]){
+              let cellVac = vacs[staff].some(pr=>isInRange(new Date(dateStr), new Date(pr.start), new Date(pr.end)));
+              if(cellVac) cellClass = 'vacation';
+            }
+          }
+          html+=`<td class="${cellClass}"></td>`;
+        }
+      }
+      html+='</tr>';
+    });
+    html+='</table></div>';
+    document.getElementById('calendar').innerHTML = html;
+    renderSummaryTable();
+  }
+
+  function renderSummaryTable() {
+    let vacs = loadData();
+    let html = `<table style="border-collapse:collapse; min-width:450px;">
+        <tr>
+          <th style="border:1px solid #bbb; padding:4px 7px;">Сотрудник</th>
+          <th style="border:1px solid #bbb; padding:4px 7px;">Периоды отпусков и длительность</th>
+        </tr>`;
+    staffList.forEach(fio => {
+      let user = vacs[fio];
+      if (!user || user.length === 0) return;
+      html += `<tr><td style="border:1px solid #bbb; padding:4px 7px;">${fio}</td><td style="border:1px solid #bbb; padding:4px 7px;text-align:left">`;
+      user.forEach((pr, idx) => {
+        if (pr && pr.start && pr.end) {
+          let d = daysBetween(pr.start, pr.end);
+          let h = holidaysInPeriod(pr.start, pr.end);
+          let real = d - h;
+          html += `<div class="summary-period">
+            <span class="period-label">Период ${idx+1}:</span>
+            <span class="period-dates">${formatDateRus(pr.start)} — ${formatDateRus(pr.end)}</span>
+            <span class="period-days">(${real} дней)</span>
+            ${h>0 ? `<span style="color:#169a55; font-size:10px;">(праздн.: ${h})</span>` : ''}
+          </div>`;
+        }
+      });
+      html += "</td></tr>";
+    });
+    html += "</table>";
+    document.getElementById('summary').innerHTML = html;
+  }
+
+  visualize();
+  updateDaysCounter();
+  window.onload = function(){
+    let lastUser = localStorage.getItem('vac2026_user');
+    if(lastUser){
+      document.getElementById('vacationForm').style.display = 'none';
+      document.getElementById('editBtn').style.display = '';
+    }
+  };
+</script>
+</body>
+</html>
